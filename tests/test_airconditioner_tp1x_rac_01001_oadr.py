@@ -40,3 +40,13 @@ def test_lifetime_energy_without_a_positive_reading_is_unknown(raw):
 def test_positive_lifetime_energy_still_converts():
     assert common.lifetime_wh_to_kwh("345088") == 345.09
     assert airconditioner._legacy_cumulative_power_kwh("117430000") == 1174.3
+
+
+def test_wrapped_legacy_lifetime_energy_reads_as_unsigned():
+    # #1109: the signed 32-bit counter wrapped past 2**31-1.
+    assert airconditioner._legacy_cumulative_power_kwh("-1306387296") == 29885.8
+
+
+@pytest.mark.parametrize("raw", ["-2", "-1.5", "-1000", str(-(2**30) + 1)])
+def test_small_negative_legacy_energy_stays_unknown(raw):
+    assert airconditioner._legacy_cumulative_power_kwh(raw) is None
